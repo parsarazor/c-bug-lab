@@ -20,6 +20,7 @@ cbl find KEY N...   index of KEY in the ascending numbers, or -1
 cbl port STR        prints the port, or "invalid"
 cbl join WORD...    words joined with single spaces
 cbl remove X N...   the numbers without the first X
+cbl move X N...     the numbers with the first X moved to the end
 cbl drain N...      queues the numbers, then pops and prints them in order
 ```
 

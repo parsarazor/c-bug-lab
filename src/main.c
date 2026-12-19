@@ -17,6 +17,7 @@ static void usage(void) {
           "  port STR        prints the port, or \"invalid\"\n"
           "  join WORD...    words joined with single spaces\n"
           "  remove X N...   the numbers without the first X\n"
+          "  move X N...     the numbers with the first X moved to the end\n"
           "  drain N...      queues the numbers, then pops and prints them in order\n",
           stderr);
 }
@@ -122,6 +123,20 @@ int main(int argc, char **argv) {
         int *x = parse_ints(1, args);
         list l = list_from(count - 1, args + 1);
         list_remove(&l, *x);
+        print_list(&l);
+        list_free(&l);
+        free(x);
+    } else if (strcmp(cmd, "move") == 0) {
+        if (count < 1) {
+            usage();
+            return 2;
+        }
+        int *x = parse_ints(1, args);
+        list l = list_from(count - 1, args + 1);
+        if (list_remove(&l, *x) && list_push_back(&l, *x) != 0) {
+            perror("cbl");
+            return 1;
+        }
         print_list(&l);
         list_free(&l);
         free(x);

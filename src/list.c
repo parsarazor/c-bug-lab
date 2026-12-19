@@ -56,20 +56,15 @@ int list_contains(const list *l, int value) {
 }
 
 int list_remove(list *l, int value) {
-    node *prev = NULL;
     node **pp = &l->head;
     while (*pp) {
         node *cur = *pp;
         if (cur->value == value) {
-            free(cur);
             *pp = cur->next;
-            if (l->tail == cur) {
-                l->tail = prev;
-            }
+            free(cur);
             l->len--;
             return 1;
         }
-        prev = cur;
         pp = &cur->next;
     }
     return 0;
