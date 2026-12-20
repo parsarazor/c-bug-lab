@@ -234,7 +234,13 @@ static void test_search(void) {
     CHECK(bsearch_int(a, 5, 1) == 0);
     CHECK(bsearch_int(a, 5, 3) == 1);
     CHECK(bsearch_int(a, 5, 5) == 2);
+    CHECK(bsearch_int(a, 5, 9) == 4);
     CHECK(bsearch_int(a, 5, 4) == -1);
+    CHECK(bsearch_int(NULL, 0, 1) == -1);
+
+    int single[] = {5};
+    CHECK(bsearch_int(single, 1, 5) == 0);
+    CHECK(bsearch_int(single, 1, 4) == -1);
 }
 
 static void test_parse(void) {

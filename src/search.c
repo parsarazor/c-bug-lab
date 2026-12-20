@@ -17,5 +17,5 @@ long bsearch_int(const int *a, size_t n, int key) {
             hi = mid;
         }
     }
-    return -1;
+    return a[lo] == key ? (long)lo : -1;
 }
