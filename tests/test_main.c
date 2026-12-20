@@ -1,3 +1,4 @@
+#include <limits.h>
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
@@ -166,6 +167,31 @@ static void test_list_remove(void) {
 static void test_stats(void) {
     int a[] = {2, 4, 6};
     CHECK(fabs(stats_mean(a, 3) - 4.0) < 1e-9);
+    CHECK(stats_mean(NULL, 0) == 0.0);
+    CHECK(stats_mean(a, 0) == 0.0);
+
+    int frac[] = {1, 2};
+    CHECK(fabs(stats_mean(frac, 2) - 1.5) < 1e-9);
+    int neg_frac[] = {-1, -2};
+    CHECK(fabs(stats_mean(neg_frac, 2) - (-1.5)) < 1e-9);
+    int thirds[] = {1, 2, 2};
+    CHECK(fabs(stats_mean(thirds, 3) - (5.0 / 3.0)) < 1e-9);
+    int single[] = {-5};
+    CHECK(fabs(stats_mean(single, 1) - (-5.0)) < 1e-9);
+
+    int hi_one[] = {INT_MAX, 1};
+    CHECK(fabs(stats_mean(hi_one, 2) - 1073741824.0) < 1e-9);
+    int hi_two[] = {INT_MAX, INT_MAX};
+    CHECK(fabs(stats_mean(hi_two, 2) - (double)INT_MAX) < 1e-9);
+    int lo_one[] = {INT_MIN, -1};
+    CHECK(fabs(stats_mean(lo_one, 2) - (-1073741824.5)) < 1e-9);
+    int lo_two[] = {INT_MIN, INT_MIN};
+    CHECK(fabs(stats_mean(lo_two, 2) - (double)INT_MIN) < 1e-9);
+    int extremes[] = {INT_MAX, INT_MIN};
+    CHECK(fabs(stats_mean(extremes, 2) - (-0.5)) < 1e-9);
+    int many_hi[] = {INT_MAX, INT_MAX, INT_MAX, 1};
+    CHECK(fabs(stats_mean(many_hi, 4) - 1610612735.5) < 1e-9);
+
     int b[] = {-5, 10, 3};
     CHECK(stats_max(b, 3) == 10);
 }
