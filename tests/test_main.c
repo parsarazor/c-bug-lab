@@ -48,6 +48,121 @@ static void test_list(void) {
     CHECK(l.len == 0 && l.head == NULL);
 }
 
+static void check_list(const list *l, const int *expected, size_t count) {
+    CHECK(l->len == count);
+    if (count == 0) {
+        CHECK(l->head == NULL && l->tail == NULL);
+        return;
+    }
+    CHECK(l->head != NULL && l->tail != NULL);
+    const node *n = l->head;
+    const node *last = NULL;
+    for (size_t i = 0; i < count; i++) {
+        if (!n) {
+            CHECK(n != NULL);
+            return;
+        }
+        CHECK(n->value == expected[i]);
+        last = n;
+        n = n->next;
+    }
+    CHECK(n == NULL);
+    CHECK(l->tail == last);
+}
+
+static void test_list_remove(void) {
+    list l;
+    list_init(&l);
+
+    /* Empty list */
+    CHECK(list_remove(&l, 1) == 0);
+    check_list(&l, NULL, 0);
+
+    /* Remove the only element, then push_back and push_front */
+    CHECK(list_push_back(&l, 10) == 0);
+    CHECK(list_remove(&l, 99) == 0);
+    check_list(&l, (const int[]){10}, 1);
+    CHECK(list_remove(&l, 10) == 1);
+    check_list(&l, NULL, 0);
+    CHECK(list_push_back(&l, 20) == 0);
+    CHECK(list_push_front(&l, 10) == 0);
+    check_list(&l, (const int[]){10, 20}, 2);
+    list_free(&l);
+
+    /* Remove the only element, then push_front */
+    CHECK(list_push_back(&l, 10) == 0);
+    CHECK(list_remove(&l, 10) == 1);
+    check_list(&l, NULL, 0);
+    CHECK(list_push_front(&l, 30) == 0);
+    check_list(&l, (const int[]){30}, 1);
+    list_free(&l);
+
+    /* Remove first element and append (cbl move 1 1 2 3) */
+    CHECK(list_push_back(&l, 1) == 0);
+    CHECK(list_push_back(&l, 2) == 0);
+    CHECK(list_push_back(&l, 3) == 0);
+    CHECK(list_remove(&l, 1) == 1);
+    check_list(&l, (const int[]){2, 3}, 2);
+    CHECK(list_push_back(&l, 1) == 0);
+    check_list(&l, (const int[]){2, 3, 1}, 3);
+    list_free(&l);
+
+    /* Remove middle element and append (cbl move 2 1 2 3) */
+    CHECK(list_push_back(&l, 1) == 0);
+    CHECK(list_push_back(&l, 2) == 0);
+    CHECK(list_push_back(&l, 3) == 0);
+    CHECK(list_remove(&l, 2) == 1);
+    check_list(&l, (const int[]){1, 3}, 2);
+    CHECK(list_push_back(&l, 2) == 0);
+    check_list(&l, (const int[]){1, 3, 2}, 3);
+    list_free(&l);
+
+    /* Remove last element and append (cbl move 3 1 2 3) */
+    CHECK(list_push_back(&l, 1) == 0);
+    CHECK(list_push_back(&l, 2) == 0);
+    CHECK(list_push_back(&l, 3) == 0);
+    CHECK(list_remove(&l, 3) == 1);
+    check_list(&l, (const int[]){1, 2}, 2);
+    CHECK(list_push_back(&l, 3) == 0);
+    check_list(&l, (const int[]){1, 2, 3}, 3);
+    list_free(&l);
+
+    /* Remove last element, then push_front and push_back */
+    CHECK(list_push_back(&l, 1) == 0);
+    CHECK(list_push_back(&l, 2) == 0);
+    CHECK(list_remove(&l, 2) == 1);
+    check_list(&l, (const int[]){1}, 1);
+    CHECK(list_push_front(&l, 0) == 0);
+    CHECK(list_push_back(&l, 3) == 0);
+    check_list(&l, (const int[]){0, 1, 3}, 3);
+    list_free(&l);
+
+    /* Remove missing element from multi-element list */
+    CHECK(list_push_back(&l, 1) == 0);
+    CHECK(list_push_back(&l, 2) == 0);
+    CHECK(list_push_back(&l, 3) == 0);
+    CHECK(list_remove(&l, 4) == 0);
+    check_list(&l, (const int[]){1, 2, 3}, 3);
+    list_free(&l);
+
+    /* Duplicate values: remove only the first match */
+    CHECK(list_push_back(&l, 1) == 0);
+    CHECK(list_push_back(&l, 2) == 0);
+    CHECK(list_push_back(&l, 1) == 0);
+    CHECK(list_remove(&l, 1) == 1);
+    check_list(&l, (const int[]){2, 1}, 2);
+    list_free(&l);
+
+    CHECK(list_push_back(&l, 1) == 0);
+    CHECK(list_push_back(&l, 2) == 0);
+    CHECK(list_push_back(&l, 2) == 0);
+    CHECK(list_remove(&l, 2) == 1);
+    check_list(&l, (const int[]){1, 2}, 2);
+    CHECK(list_remove(&l, 2) == 1);
+    check_list(&l, (const int[]){1}, 1);
+    list_free(&l);
+}
+
 static void test_stats(void) {
     int a[] = {2, 4, 6};
     CHECK(fabs(stats_mean(a, 3) - 4.0) < 1e-9);
@@ -95,6 +210,7 @@ static void test_parse(void) {
 int main(void) {
     test_strbuf();
     test_list();
+    test_list_remove();
     test_stats();
     test_search();
     test_parse();
