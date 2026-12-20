@@ -8,6 +8,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-and-test:
     runs-on: ubuntu-24.04
@@ -16,8 +20,17 @@ jobs:
       matrix:
         cc: [gcc, clang]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Build (warnings are errors)
-        run: make all CC=${{ matrix.cc }} CFLAGS="-std=c11 -Wall -Wextra -Wpedantic -Werror -O1 -g"
+        env:
+          CC: ${{ matrix.cc }}
+        run: make all CC="$CC" CFLAGS="-std=c11 -Wall -Wextra -Wpedantic -Werror -O1 -g"
       - name: Unit tests (ASan + UBSan)
-        run: make test CC=${{ matrix.cc }}
+        env:
+          CC: ${{ matrix.cc }}
+        run: make test CC="$CC"
+
+  lint:
+    uses: parsarazor/.github/.github/workflows/lint.yml@v1
