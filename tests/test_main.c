@@ -33,6 +33,55 @@ static void test_strbuf(void) {
     CHECK(strbuf_append(&sb, " and a longer tail") == 0);
     CHECK(strcmp(strbuf_cstr(&sb), "hello, world and a longer tail") == 0);
     strbuf_free(&sb);
+
+    /* Exact repro for issue #1: joined length of 16 */
+    strbuf_init(&sb);
+    CHECK(strbuf_append(&sb, "abcdefgh") == 0);
+    CHECK(strbuf_append(&sb, " ") == 0);
+    CHECK(strbuf_append(&sb, "abcdefg") == 0);
+    CHECK(sb.len == 16);
+    CHECK(sb.cap > sb.len);
+    CHECK(strcmp(strbuf_cstr(&sb), "abcdefgh abcdefg") == 0);
+    strbuf_free(&sb);
+
+    /* Empty string append on fresh buffer */
+    strbuf_init(&sb);
+    CHECK(strbuf_append(&sb, "") == 0);
+    CHECK(sb.len == 0);
+    CHECK(strcmp(strbuf_cstr(&sb), "") == 0);
+    strbuf_free(&sb);
+
+    /* Incremental appends crossing capacity boundaries (16, 32, 64, 128) */
+    strbuf_init(&sb);
+    char expected[131];
+    for (size_t i = 0; i < 130; i++) {
+        char ch[2] = {(char)('a' + (i % 26)), '\0'};
+        CHECK(strbuf_append(&sb, ch) == 0);
+        expected[i] = ch[0];
+        expected[i + 1] = '\0';
+        CHECK(sb.len == i + 1);
+        CHECK(sb.cap > sb.len);
+        CHECK(strcmp(strbuf_cstr(&sb), expected) == 0);
+    }
+    strbuf_free(&sb);
+
+    /* Single appends of exact power-of-two lengths and neighbors */
+    const size_t lens[] = {15, 16, 17, 31, 32, 33, 63, 64, 65, 127, 128, 129};
+    for (size_t i = 0; i < sizeof(lens) / sizeof(lens[0]); i++) {
+        size_t len = lens[i];
+        char buf[130];
+        memset(buf, 'x', len);
+        buf[len] = '\0';
+        strbuf_init(&sb);
+        CHECK(strbuf_append(&sb, buf) == 0);
+        CHECK(sb.len == len);
+        CHECK(sb.cap > sb.len);
+        CHECK(strcmp(strbuf_cstr(&sb), buf) == 0);
+        CHECK(strbuf_append(&sb, "") == 0);
+        CHECK(sb.len == len);
+        CHECK(strcmp(strbuf_cstr(&sb), buf) == 0);
+        strbuf_free(&sb);
+    }
 }
 
 static void test_list(void) {
