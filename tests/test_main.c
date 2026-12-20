@@ -164,6 +164,39 @@ static void test_list_remove(void) {
     list_free(&l);
 }
 
+static void test_list_pop_front(void) {
+    list l;
+    int v = -1;
+    list_init(&l);
+
+    /* Empty list leaves out unchanged */
+    CHECK(list_pop_front(&l, &v) == 0);
+    CHECK(v == -1);
+    check_list(&l, NULL, 0);
+
+    /* Pop multiple elements in order, then empty list */
+    CHECK(list_push_back(&l, 1) == 0);
+    CHECK(list_push_back(&l, 2) == 0);
+    CHECK(list_push_back(&l, 3) == 0);
+    CHECK(list_pop_front(&l, &v) == 1 && v == 1);
+    check_list(&l, (const int[]){2, 3}, 2);
+    CHECK(list_pop_front(&l, &v) == 1 && v == 2);
+    check_list(&l, (const int[]){3}, 1);
+    CHECK(list_pop_front(&l, &v) == 1 && v == 3);
+    check_list(&l, NULL, 0);
+    CHECK(list_pop_front(&l, &v) == 0);
+    CHECK(v == 3);
+    check_list(&l, NULL, 0);
+
+    /* Pop with NULL out pointer, then push again */
+    CHECK(list_push_back(&l, 10) == 0);
+    CHECK(list_pop_front(&l, NULL) == 1);
+    check_list(&l, NULL, 0);
+    CHECK(list_push_back(&l, 20) == 0);
+    check_list(&l, (const int[]){20}, 1);
+    list_free(&l);
+}
+
 static void test_stats(void) {
     int a[] = {2, 4, 6};
     CHECK(fabs(stats_mean(a, 3) - 4.0) < 1e-9);
@@ -237,6 +270,7 @@ int main(void) {
     test_strbuf();
     test_list();
     test_list_remove();
+    test_list_pop_front();
     test_stats();
     test_search();
     test_parse();
