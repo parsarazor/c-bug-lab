@@ -88,6 +88,7 @@ int list_pop_front(list *l, int *out) {
         l->tail = NULL;
     }
     l->len--;
+    free(n);
     return 1;
 }
 
