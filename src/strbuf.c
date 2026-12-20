@@ -11,9 +11,9 @@ void strbuf_init(strbuf *sb) {
 
 int strbuf_append(strbuf *sb, const char *s) {
     size_t n = strlen(s);
-    if (sb->len + n > sb->cap) {
+    if (sb->len + n + 1 > sb->cap) {
         size_t cap = sb->cap ? sb->cap : 16;
-        while (cap < sb->len + n) {
+        while (cap < sb->len + n + 1) {
             cap *= 2;
         }
         char *p = realloc(sb->data, cap);
