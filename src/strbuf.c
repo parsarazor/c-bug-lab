@@ -1,5 +1,6 @@
 #include "strbuf.h"
 
+#include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -11,9 +12,17 @@ void strbuf_init(strbuf *sb) {
 
 int strbuf_append(strbuf *sb, const char *s) {
     size_t n = strlen(s);
-    if (sb->len + n > sb->cap) {
+    if (n >= SIZE_MAX - sb->len) {
+        return -1;
+    }
+    size_t need = sb->len + n + 1;
+    if (need > sb->cap) {
         size_t cap = sb->cap ? sb->cap : 16;
-        while (cap < sb->len + n) {
+        while (cap < need) {
+            if (cap > SIZE_MAX / 2) {
+                cap = need;
+                break;
+            }
             cap *= 2;
         }
         char *p = realloc(sb->data, cap);
