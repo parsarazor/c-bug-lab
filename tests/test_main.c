@@ -33,6 +33,49 @@ static void test_strbuf(void) {
     CHECK(strbuf_append(&sb, " and a longer tail") == 0);
     CHECK(strcmp(strbuf_cstr(&sb), "hello, world and a longer tail") == 0);
     strbuf_free(&sb);
+
+    /* Appending empty string to a fresh buffer */
+    strbuf_init(&sb);
+    CHECK(strbuf_append(&sb, "") == 0);
+    CHECK(sb.len == 0);
+    CHECK(strcmp(strbuf_cstr(&sb), "") == 0);
+    strbuf_free(&sb);
+
+    /* Exact capacity boundary lengths: 16, 32, 64 (cbl join repro + growth) */
+    strbuf_init(&sb);
+    CHECK(strbuf_append(&sb, "abcdefgh") == 0);
+    CHECK(strbuf_append(&sb, " ") == 0);
+    CHECK(strbuf_append(&sb, "abcdefg") == 0);
+    CHECK(sb.len == 16);
+    CHECK(sb.cap > sb.len);
+    CHECK(strcmp(strbuf_cstr(&sb), "abcdefgh abcdefg") == 0);
+
+    CHECK(strbuf_append(&sb, "0123456789abcdef") == 0);
+    CHECK(sb.len == 32);
+    CHECK(sb.cap > sb.len);
+    CHECK(strcmp(strbuf_cstr(&sb), "abcdefgh abcdefg0123456789abcdef") == 0);
+
+    CHECK(strbuf_append(&sb, "0123456789abcdef0123456789abcdef") == 0);
+    CHECK(sb.len == 64);
+    CHECK(sb.cap > sb.len);
+    CHECK(strcmp(strbuf_cstr(&sb),
+                 "abcdefgh abcdefg0123456789abcdef0123456789abcdef0123456789abcdef") == 0);
+    strbuf_free(&sb);
+
+    /* Single appends landing directly on capacities 16, 32, 64 */
+    const char *exact[] = {
+        "0123456789abcdef",
+        "0123456789abcdef0123456789abcdef",
+        "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+    };
+    for (size_t i = 0; i < sizeof(exact) / sizeof(exact[0]); i++) {
+        strbuf_init(&sb);
+        CHECK(strbuf_append(&sb, exact[i]) == 0);
+        CHECK(sb.len == strlen(exact[i]));
+        CHECK(sb.cap > sb.len);
+        CHECK(strcmp(strbuf_cstr(&sb), exact[i]) == 0);
+        strbuf_free(&sb);
+    }
 }
 
 static void test_list(void) {
