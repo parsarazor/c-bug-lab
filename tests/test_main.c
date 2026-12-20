@@ -64,9 +64,32 @@ static void test_search(void) {
 }
 
 static void test_parse(void) {
-    CHECK(parse_port("8080") == 8080);
+    CHECK(parse_port("1") == 1);
     CHECK(parse_port("443") == 443);
+    CHECK(parse_port("8080") == 8080);
+    CHECK(parse_port("65535") == 65535);
+    CHECK(parse_port("080") == 80);
+
     CHECK(parse_port(NULL) == -1);
+    CHECK(parse_port("") == -1);
+    CHECK(parse_port("0") == -1);
+    CHECK(parse_port("00") == -1);
+    CHECK(parse_port("-1") == -1);
+    CHECK(parse_port("-80") == -1);
+    CHECK(parse_port("+80") == -1);
+    CHECK(parse_port("abc") == -1);
+    CHECK(parse_port("80x") == -1);
+    CHECK(parse_port("x80") == -1);
+    CHECK(parse_port(" 80") == -1);
+    CHECK(parse_port("80 ") == -1);
+    CHECK(parse_port("\t80") == -1);
+    CHECK(parse_port("80\n") == -1);
+    CHECK(parse_port("80.0") == -1);
+    CHECK(parse_port("0x50") == -1);
+    CHECK(parse_port("65536") == -1);
+    CHECK(parse_port("70000") == -1);
+    CHECK(parse_port("999999999999999999999999999999") == -1);
+    CHECK(parse_port("000000000000000000000000000000080") == 80);
 }
 
 int main(void) {
